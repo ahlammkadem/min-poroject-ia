@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prédiction Délai de Livraison — MKADEM AHLAIM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">📦</span>
+        <div>
+          <h1>DeliPredict<span class="badge">ML</span></h1>
+          <p>API de prédiction du délai de livraison</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span>Random Forest</span>
+        <span class="dot">·</span>
+        <span>R² = 0.69</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- FORM CARD -->
+    <section class="card form-card">
+      <h2 class="section-title">📋 Informations de livraison</h2>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="distance_km">Distance (km)</label>
+          <input type="number" id="distance_km" min="1" max="5000" value="350"
+                 placeholder="ex : 350" required />
+        </div>
+
+        <div class="form-group">
+          <label for="poids_kg">Poids du colis (kg)</label>
+          <input type="number" id="poids_kg" min="0.1" max="200" step="0.1" value="5.5"
+                 placeholder="ex : 5.5" required />
+        </div>
+
+        <div class="form-group">
+          <label for="categorie_produit">Catégorie produit</label>
+          <select id="categorie_produit">
+            {% for c in categories %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="region_destination">Région de destination</label>
+          <select id="region_destination">
+            {% for r in regions %}
+            <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="priorite">Priorité</label>
+          <select id="priorite">
+            <option value="0">Normal</option>
+            <option value="1">Express</option>
+            <option value="2">Urgent</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="nb_articles">Nombre d'articles</label>
+          <input type="number" id="nb_articles" min="1" max="100" value="3"
+                 placeholder="ex : 3" required />
+        </div>
+
+        <div class="form-group full-width">
+          <label class="toggle-label">
+            <span>Colis fragile</span>
+            <label class="switch">
+              <input type="checkbox" id="fragile" />
+              <span class="slider"></span>
+            </label>
+          </label>
+        </div>
+
+      </div>
+
+      <button class="btn-predict" id="btnPredict" onclick="predict()">
+        <span id="btnText">🔍 Prédire le délai</span>
+        <span id="btnLoader" class="loader" style="display:none"></span>
+      </button>
+    </section>
+
+    <!-- RESULT CARD -->
+    <section class="card result-card" id="resultCard" style="display:none">
+      <h2 class="section-title">📊 Résultat de la prédiction</h2>
+
+      <div class="result-main">
+        <div class="result-days" id="resultDays">—</div>
+        <div class="result-label">jours estimés</div>
+        <div class="result-badge" id="resultBadge">—</div>
+      </div>
+
+      <div class="result-details" id="resultDetails"></div>
+
+      <div class="result-bar-wrap">
+        <div class="result-bar-track">
+          <div class="result-bar-fill" id="resultBar" style="width:0%"></div>
+        </div>
+        <div class="result-bar-labels">
+          <span>1 jour</span>
+          <span>7 jours</span>
+          <span>14 jours</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ERROR CARD -->
+    <div class="error-card" id="errorCard" style="display:none">
+      <span>⚠️</span>
+      <span id="errorMsg">Erreur inconnue</span>
+    </div>
+
+    <!-- CHARTS -->
+    <section class="card charts-card">
+      <h2 class="section-title">📈 Analyse du dataset</h2>
+      <div class="charts-grid">
+        <div class="chart-wrap">
+          <img src="{{ url_for('static', filename='img/hist_delais.png') }}" alt="Histogramme délais" />
+          <p>Distribution des délais</p>
+        </div>
+        <div class="chart-wrap">
+          <img src="{{ url_for('static', filename='img/scatter_distance.png') }}" alt="Distance vs Délai" />
+          <p>Distance vs Délai</p>
+        </div>
+        <div class="chart-wrap">
+          <img src="{{ url_for('static', filename='img/boxplot_categorie.png') }}" alt="Délai par catégorie" />
+          <p>Délai par catégorie</p>
+        </div>
+        <div class="chart-wrap">
+          <img src="{{ url_for('static', filename='img/feature_importance.png') }}" alt="Importance des variables" />
+          <p>Importance des variables</p>
+        </div>
+        <div class="chart-wrap">
+          <img src="{{ url_for('static', filename='img/pred_vs_real.png') }}" alt="Prédit vs Réel" />
+          <p>Prédit vs Réel (R²=0.69)</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>MKADEM AHLAIM · Technicien Spécialisé DI · 2<sup>e</sup> Année · 2024-2025</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
